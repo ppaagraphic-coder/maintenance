@@ -15,8 +15,8 @@ button.on,.pri,.ch.on{background:var(--g);color:#fff}header button{padding:8px 1
 .it{display:flex;gap:12px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px;margin:8px 0;cursor:pointer}
 .it img,.it .ni{width:60px;height:60px;border-radius:10px;object-fit:cover;background:var(--g2);display:grid;place-items:center;font-size:26px;flex:none}.it .ni{filter:grayscale(1)}
 .bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}h4{margin:16px 0 6px;font-weight:600;color:var(--mu);font-size:14px}h3{margin:10px 0 4px;font-weight:600}
-.mc{overflow:auto;max-height:68vh;border-radius:14px;border:1px solid var(--ln);background:#fff}.mw{position:relative}.mw img{width:100%;display:block}
-.pn{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid var(--g);background:#fff;display:grid;place-items:center;font-size:14px;box-shadow:0 1px 4px #0003;cursor:pointer}
+.mc{position:relative;overflow:hidden;touch-action:none;height:min(62vh,560px);border-radius:14px;border:1px solid var(--ln);background:#fff;cursor:grab;user-select:none;-webkit-user-select:none}.mw{position:absolute;left:0;top:0;transform-origin:0 0}.mw img{width:100%;height:100%;display:block;pointer-events:none}.mzb{position:absolute;top:6px;right:6px;z-index:3;padding:4px 10px;background:#fffd}
+.pn{position:absolute;transform:translate(-50%,-50%) scale(calc(1/var(--s,1)));width:30px;height:30px;border-radius:50%;border:2px solid var(--g);background:#fff;display:grid;place-items:center;font-size:14px;box-shadow:0 1px 4px #0003;cursor:pointer}
 dialog{width:min(560px,96vw);max-height:94vh;border:0;border-radius:20px;padding:16px;color:var(--tx)}dialog::backdrop{background:#1f2a2499}[hidden]{display:none!important}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 label{display:block;margin:10px 0 0;font-size:13px;color:var(--mu)}label input,label select{display:block;width:100%;padding:10px;font:inherit;color:var(--tx);border:1px solid var(--ln);border-radius:10px;margin-top:3px;background:#fff;outline:0}
@@ -29,7 +29,7 @@ dialog.gm{background:linear-gradient(160deg,#27342c,#1a231e);color:#e8efe9;borde
 .gm h3{margin:0;color:var(--ac);font-size:20px;line-height:1.25;text-shadow:0 0 10px color-mix(in srgb,var(--ac) 50%,transparent)}.gm .tag{font-size:13px;color:#9fb0a5}
 .gm .st{margin-top:12px;border-top:1px solid #ffffff22}.gm .st div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ffffff14}.gm .st span{color:#9fb0a5}.gm .st b{font-weight:600;text-align:right}
 .gm .fl{margin:12px 0;padding:8px 10px;border-left:3px solid var(--ac);background:#ffffff0a;color:#c9d6cd;font-style:italic;border-radius:0 8px 8px 0}
-.gm .mc{border-color:#ffffff22;max-height:220px;margin-top:12px}.gm .ft{display:flex;gap:12px;align-items:center;margin-top:12px}.gm .qr{background:#fff;padding:6px;border-radius:10px;flex:none}.gm .qr svg{width:84px;margin:0}
+.gm .mc{border-color:#ffffff22;height:auto;aspect-ratio:4/3;margin-top:12px}.gm .ft{display:flex;gap:12px;align-items:center;margin-top:12px}.gm .qr{background:#fff;padding:6px;border-radius:10px;flex:none}.gm .qr svg{width:84px;margin:0}
 .gm .row button{background:#ffffff14;color:#e8efe9;border:1px solid #ffffff22}
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.slot{background:#1f2a24;border:2px solid var(--ac);border-radius:12px;padding:6px;text-align:center;cursor:pointer;color:#e8efe9}
 .slot .si{aspect-ratio:1;border-radius:8px;background:#0d1410;display:grid;place-items:center;font-size:34px;overflow:hidden}.slot .si img{width:100%;height:100%;object-fit:cover}
@@ -68,12 +68,35 @@ const hit=o=>(!S.f||o[S.f.k]==S.f.v)&&(S.f?.rm==null||(o.rm||'')==S.f.rm)&&(!$('
 function qr(t){const q=qrcode(0,t.length>150?'L':'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path d="${p}"/></svg>`}
 function link(o){let u=location.href.split('#')[0]+'#/i/'+o.id;if(!CLOUD)u+='?d='+encodeURIComponent(btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([o.no,o.name,o.c,o.pl,o.d,o.note,o.rm||''])))));return u}
 const shrink=f=>new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.65))};im.src=URL.createObjectURL(f)});
-function mapHTML(pid,L,pick){const p=PLANS.find(x=>x[0]==pid)||PLANS[1];return`<div class="mc"><div class="mw" style="width:${Z*100}%"><img src="${p[2]}">${L.filter(o=>o.pin&&o.pin.p==p[0]).map(o=>`<b class="pn" ${pick?'':`data-a="o" data-v="${o.id}"`} style="left:${o.pin.x*100}%;top:${o.pin.y*100}%">${C[o.c-1][0]}</b>`).join('')}</div></div>`}
-const mapBar=()=>`<div class="bar">${PLANS.map(p=>`<button class="ch ${S.pl==p[0]?'on':''}" data-a="plan" data-v="${p[0]}">${p[1]}</button>`).join('')}<button data-a="z" data-v="-1">−</button><button data-a="z" data-v="1">＋</button></div>`;
+const pinH=(o,pick)=>`<b class="pn" ${pick?'':`data-a="o" data-v="${o.id}"`} style="left:${o.pin.x*100}%;top:${o.pin.y*100}%">${C[o.c-1][0]}</b>`;
+function mapHTML(pid,L,pick,fp,tg){const p=PLANS.find(x=>x[0]==pid)||PLANS[1];return`<div class="mc" data-pz ${fp?`data-f="${fp.x},${fp.y}"`:''}><div class="mw"><img src="${p[2]}" draggable="false">${L.filter(o=>o.pin&&o.pin.p==p[0]).map(o=>pinH(o,pick)).join('')}</div>${tg?'<button class="mzb" data-a="mz">⤢ ผัง</button>':''}</div>`}
+// ซูม/เลื่อนด้วยนิ้ว: ลาก=เลื่อน, บีบ=ซูม, แตะ=ปักหมุด (เมาส์: ลาก + ล้อเลื่อนซูม)
+function pz(el,tap){const w=el.firstElementChild,img=w.querySelector('img'),P=new Map();let s=1,x=0,y=0,s0=1,d0=1,mx=0,my=0,tp=null,fo=0;
+ const ap=()=>{w.style.transform=`translate(${x}px,${y}px) scale(${s})`;w.style.setProperty('--s',s)},
+ lim=()=>{const cw=el.clientWidth,ch=el.clientHeight,iw=w.offsetWidth*s,ih=w.offsetHeight*s;x=iw<=cw?(cw-iw)/2:Math.min(0,Math.max(cw-iw,x));y=ih<=ch?(ch-ih)/2:Math.min(0,Math.max(ch-ih,y))},
+ zoom=(f,cx,cy)=>{const n=Math.min(s0*12,Math.max(s0,s*f));x=cx-(cx-x)*n/s;y=cy-(cy-y)*n/s;s=n;lim();ap()},
+ fit=()=>{s0=s=Math.min(el.clientWidth/w.offsetWidth,el.clientHeight/w.offsetHeight);x=y=0;lim();ap();fo=0},
+ foc=()=>{const[a,b]=el.dataset.f.split(',');s=s0*4;x=el.clientWidth/2-a*w.offsetWidth*s;y=el.clientHeight/2-b*w.offsetHeight*s;lim();ap();fo=1},
+ go=()=>{w.style.width=img.naturalWidth+'px';w.style.height=img.naturalHeight+'px';fit();if(el.dataset.f)foc()},
+ cap=id=>{try{el.setPointerCapture(id)}catch{}};
+ img.complete&&img.naturalWidth?go():img.addEventListener('load',go);
+ el._z=f=>f?zoom(f>0?1.6:1/1.6,el.clientWidth/2,el.clientHeight/2):fit();el._t=()=>fo?fit():el.dataset.f&&foc();
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('.mzb'))return;P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size==1)tp={x:e.clientX,y:e.clientY,m:0,t:Date.now()};else{tp=null;const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;mx=(a[0]+b[0])/2;my=(a[1]+b[1])/2;P.forEach((_,i)=>cap(i))}});
+ el.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size==1&&tp){if(!tp.m&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)>8){tp.m=1;cap(e.pointerId)}if(tp.m){x+=e.clientX-o[0];y+=e.clientY-o[1];lim();ap()}}
+  else if(P.size==2){const[a,b]=[...P.values()],dd=Math.hypot(a[0]-b[0],a[1]-b[1])||1,r=el.getBoundingClientRect(),cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;x+=cx-mx;y+=cy-my;zoom(dd/d0,cx-r.left,cy-r.top);d0=dd;mx=cx;my=cy}});
+ el.addEventListener('pointerup',e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+  if(P.size==1){const a=[...P.values()][0];tp={x:a[0],y:a[1],m:1}}else if(!P.size){if(tp&&!tp.m&&Date.now()-tp.t<600&&tap)tap(e,el);tp=null}});
+ el.addEventListener('pointercancel',e=>{P.delete(e.pointerId);if(!P.size)tp=null});
+ el.addEventListener('wheel',e=>{e.preventDefault();const r=el.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false})}
+const initMaps=(r,t)=>r.querySelectorAll('.mc[data-pz]').forEach(el=>pz(el,t));
+const tapPick=(e,el)=>{const w=el.firstElementChild,r=w.querySelector('img').getBoundingClientRect(),c=v=>Math.min(1,Math.max(0,v));D.pin={p:S.pl,x:c((e.clientX-r.left)/r.width),y:c((e.clientY-r.top)/r.height)};w.querySelectorAll('.pn').forEach(n=>n.remove());w.insertAdjacentHTML('beforeend',pinH(D,1))};
+const mapBar=()=>`<div class="bar">${PLANS.map(p=>`<button class="ch ${S.pl==p[0]?'on':''}" data-a="plan" data-v="${p[0]}">${p[1]}</button>`).join('')}<button data-a="z" data-v="-1">−</button><button data-a="z" data-v="1">＋</button><button data-a="z" data-v="0">⤢</button></div>`;
 // ---- แสดงผล ----
 function render(){const v=$('#v');
  $('#tb').innerHTML=[['c','หมวดงาน'],['pl','สถานที่'],['m','แผนผัง']].map(([k,l])=>`<button class="${S.t==k?'on':''}" data-a="t" data-v="${k}">${l}</button>`).join('');
- if(S.t=='m')return v.innerHTML=mapBar()+mapHTML(S.pl,I.filter(hit));
+ if(S.t=='m'){v.innerHTML=mapBar()+mapHTML(S.pl,I.filter(hit));return initMaps(v)}
  if(!S.f&&!$('#q').value){const cat=S.t=='c';return v.innerHTML=`<div class="g">${(cat?C:P).map(([i,n,ty],x)=>{const k=cat?x+1:x;return`<div class="cd" data-a="k" data-v="${k}" style="border-left-color:${cat?'#4f6f5b':TC[ty]}"><i>${i}</i><b>${cat?k+'. ':''}${n}</b><small>${I.filter(o=>o[S.t]==k).length} รายการ</small></div>`}).join('')}</div>`}
  if(S.t=='pl'&&S.f&&S.f.v==0&&S.f.rm==null&&!$('#q').value){const fl={};ROOMS.forEach(r=>(fl[r[0]]=fl[r[0]]||[]).push(r));
   const cd=(r,l,i)=>`<div class="cd" data-a="rm" data-v="${r}" style="border-left-color:${TC.b}"><i>${i}</i><b>${l}</b><small>${I.filter(o=>o.pl==0&&(o.rm||'')==r).length} รายการ</small></div>`;
@@ -84,8 +107,8 @@ function render(){const v=$('#v');
 function view(o,ro){D=o;m.className='gm';m.style.setProperty('--ac',ac(o));const dt=o.t?new Date(o.t).toLocaleDateString('th-TH'):'',row=(l,v)=>v?`<div><span>${l}</span><b>${v}</b></div>`:'';
  m.innerHTML=`<div class="hd"><span class="no">Nº ${esc(o.no)}</span><button class="x" data-a="x">✕</button></div>
 <div class="top"><div class="sl" data-a="zm">${o.img?`<img src="${o.img}">`:C[o.c-1][0]}</div><div style="flex:1;min-width:140px"><h3>${esc(o.name)}</h3><div class="tag">${C[o.c-1][0]} ${C[o.c-1][1]}</div></div></div>
-<div class="st">${row('สถานที่',pn(o))}${row('ตำแหน่ง',esc(o.d))}${row('อัปเดตล่าสุด',dt)}</div>${o.note?`<div class="fl">“${esc(o.note)}”</div>`:''}${o.pin?mapHTML(o.pin.p,[o],1):''}
-<div class="ft"><div class="qr">${qr(link(o))}</div><div class="row" style="margin:0">${ro?'':'<button data-a="edit">✏️ แก้ไข</button><button data-a="del">🗑️ ลบ</button>'}<button data-a="pr1">🖨️ พิมพ์ QR</button></div></div>`;m.showModal()}
+<div class="st">${row('สถานที่',pn(o))}${row('ตำแหน่ง',esc(o.d))}${row('อัปเดตล่าสุด',dt)}</div>${o.note?`<div class="fl">“${esc(o.note)}”</div>`:''}${o.pin?mapHTML(o.pin.p,[o],1,o.pin,1):''}
+<div class="ft"><div class="qr">${qr(link(o))}</div><div class="row" style="margin:0">${ro?'':'<button data-a="edit">✏️ แก้ไข</button><button data-a="del">🗑️ ลบ</button>'}<button data-a="pr1">🖨️ พิมพ์ QR</button></div></div>`;m.showModal();initMaps(m)}
 function edit(o,pre){D=o?{...o}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),c:1,pl:0,d:'',note:'',img:'',name:'',rm:'',...pre};if(!o)D.no=nextNo(D.c);
  m.className='';m.innerHTML=`<form><div class="hd"><b>${o?'แก้ไข':'เพิ่มรายการ'}</b><button type="button" data-a="x">✕</button></div>
 <label>หมวด<select id="fc">${C.map(([i,n],x)=>`<option value="${x+1}" ${D.c==x+1?'selected':''}>${x+1}. ${n}</option>`).join('')}</select></label>
@@ -96,7 +119,7 @@ function edit(o,pre){D=o?{...o}:{id:Date.now().toString(36)+Math.random().toStri
 <div id="ph">${D.img?`<img class="ph" src="${D.img}">`:''}</div><input type="file" id="fi" accept="image/*" hidden>
 <div class="row"><button type="button" data-a="photo">📷 ถ่าย/เลือกรูป</button><button type="button" id="pb" data-a="pick">${D.pin?'📍 ย้ายหมุด':'📍 ปักหมุดบนแผนผัง'}</button></div><button class="pri" style="width:100%;margin-top:10px">บันทึก</button></form>`;m.showModal()}
 function collect(){D.c=+$('#fc').value;D.no=$('#fn').value.trim();D.name=$('#fm').value.trim();D.pl=+$('#fp').value;D.rm=D.pl==0?$('#frs').value:'';D.d=$('#fd').value.trim();D.note=$('#ft').value.trim()}
-function pick(){const s=pk.querySelector('.mc'),[l,t]=s?[s.scrollLeft,s.scrollTop]:[0,0];pk.innerHTML=`<div class="hd"><b>แตะแผนผังเพื่อปักหมุด</b><button class="pri" data-a="pkok">เสร็จ</button></div>${mapBar()}${mapHTML(S.pl,[D],1)}`;if(!pk.open)pk.showModal();const n=pk.querySelector('.mc');n.scrollLeft=l;n.scrollTop=t}
+function pick(){pk.innerHTML=`<div class="hd"><b>ปักหมุด</b><button class="pri" data-a="pkok">เสร็จ</button></div>${mapBar()}${mapHTML(S.pl,[D],1,D.pin&&D.pin.p==S.pl?D.pin:null)}<p style="margin:6px 0 0;font-size:13px;color:var(--mu)">ลาก = เลื่อน · บีบนิ้ว = ซูม · แตะ = ปักหมุด</p>`;if(!pk.open)pk.showModal();initMaps(pk,tapPick)}
 function printQ(L){if(!L.length)return alert('ไม่มีรายการ');$('#sheet').innerHTML=L.map(o=>`<div class="lb">${qr(link(o))}<b>${esc(o.no)}</b><span>${esc(o.name)}</span><small>${pn(o)}</small></div>`).join('');print()}
 async function route(){const h=location.hash.match(/^#\/i\/([^?]+)(?:\?d=(.*))?/);if(!h)return;let o=I.find(x=>x.id==h[1]),ro=0;
  if(!o&&CLOUD){try{o=await(await fetch(`${CLOUD}?a=get&id=${h[1]}`)).json();ro=1}catch{}}
@@ -104,7 +127,7 @@ async function route(){const h=location.hash.match(/^#\/i\/([^?]+)(?:\?d=(.*))?/
  if(o&&C[o.c-1]&&P[o.pl])view(o,ro)}
 // ---- เหตุการณ์ ----
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');
- if(!a){const w=e.target.closest('.mw');if(w&&pk.open){const r=w.querySelector('img').getBoundingClientRect();D.pin={p:S.pl,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};pick()}return}
+ if(!a)return;
  const k=a.dataset.a,v=a.dataset.v;
  if(k=='t'){S.t=v;S.f=null;$('#q').value='';render()}
  else if(k=='k'){S.f={k:S.t,v:+v};render()}else if(k=='rm'){S.f={k:'pl',v:0,rm:v};render()}else if(k=='back'){S.f=S.f&&S.f.rm!=null?{k:'pl',v:0}:null;$('#q').value='';render()}
@@ -115,7 +138,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k=='pick'){collect();if(D.pin)S.pl=D.pin.p;pick()}
  else if(k=='pkok'){pk.close();$('#pb').textContent=D.pin?'📍 ย้ายหมุด (ปักแล้ว)':'📍 ปักหมุดบนแผนผัง'}
  else if(k=='plan'){S.pl=v;pk.open?pick():render()}
- else if(k=='z'){Z=Math.min(4,Math.max(1,Z+v*.5));pk.open?pick():render()}
+ else if(k=='z'){const e=(pk.open?pk:$('#v')).querySelector('.mc');e&&e._z(+v)}else if(k=='mz')a.closest('.mc')._t()
  else if(k=='pr1')printQ([D]);
  else if(k=='menu'){m.className='';m.innerHTML=`<div class="hd"><b>เมนู</b><button data-a="x">✕</button></div><div class="row" style="flex-direction:column"><button data-a="prl">🖨️ พิมพ์ป้าย QR (ตามรายการที่แสดง)</button><button data-a="exp">⬇️ สำรองข้อมูล (JSON)</button><button data-a="imp">⬆️ นำเข้าข้อมูล (JSON)</button><button data-a="syn">🔄 ซิงก์ Google Sheet ${CLOUD?'':'(ยังไม่ได้ตั้งค่า)'}</button></div>`;m.showModal()}
  else if(k=='prl'){m.close();printQ(I.filter(hit))}

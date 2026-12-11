@@ -1,0 +1,113 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="theme-color" content="#f3f5f3"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ทะเบียนวัสดุอุปกรณ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#4f6f5b;--g2:#e4ebe6;--bg:#f3f5f3;--ln:#dfe4e0;--tx:#1f2a24;--mu:#6b7570}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Sarabun,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:5;background:#fffffff2;backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding:10px 12px;display:flex;gap:8px;align-items:center}
+header b{white-space:nowrap;font-weight:600}#q{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;font:inherit;background:var(--bg);outline:0}
+#q:focus,label input:focus,label select:focus{border-color:var(--g)}
+button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:var(--g2);color:var(--g);cursor:pointer;transition:.15s}button:hover{filter:brightness(.96)}
+button.on,.pri,.ch.on{background:var(--g);color:#fff}header button{padding:8px 12px}
+#tb{display:flex;gap:4px;padding:8px 12px 0;max-width:960px;margin:auto}#tb button{flex:1;background:none;color:var(--mu);border-radius:0;border-bottom:2px solid transparent;padding:8px 4px}#tb button.on{color:var(--g);border-color:var(--g);font-weight:600}
+#v{padding:8px 12px 48px;max-width:960px;margin:auto}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cd{background:#fff;border:1px solid var(--ln);border-left:3px solid;border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:.15s}.cd:hover{box-shadow:0 3px 12px #4f6f5b22}
+.cd i{font-size:26px;font-style:normal;filter:grayscale(1);opacity:.7}.cd b{font-weight:600;font-size:15px;line-height:1.3}.cd small,.it small{color:var(--mu)}
+.it{display:flex;gap:12px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px;margin:8px 0;cursor:pointer}
+.it img,.it .ni{width:60px;height:60px;border-radius:10px;object-fit:cover;background:var(--g2);display:grid;place-items:center;font-size:26px;flex:none}.it .ni{filter:grayscale(1)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}h4{margin:16px 0 6px;font-weight:600;color:var(--mu);font-size:14px}h3{margin:10px 0 4px;font-weight:600}
+.mc{overflow:auto;max-height:68vh;border-radius:14px;border:1px solid var(--ln);background:#fff}.mw{position:relative}.mw img{width:100%;display:block}
+.pn{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid var(--g);background:#fff;display:grid;place-items:center;font-size:14px;box-shadow:0 1px 4px #0003;cursor:pointer}
+dialog{width:min(560px,96vw);max-height:94vh;border:0;border-radius:20px;padding:16px;color:var(--tx)}dialog::backdrop{background:#1f2a2499}[hidden]{display:none!important}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+label{display:block;margin:10px 0 0;font-size:13px;color:var(--mu)}label input,label select{display:block;width:100%;padding:10px;font:inherit;color:var(--tx);border:1px solid var(--ln);border-radius:10px;margin-top:3px;background:#fff;outline:0}
+.ph{width:100%;max-height:240px;object-fit:contain;background:var(--bg);border-radius:12px}.qr svg{width:140px;display:block;margin:10px auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}form>button{margin-top:12px}
+#sheet{display:none}.lb{width:4.2cm;border:1px dashed #999;padding:3px;text-align:center;font-size:10px;break-inside:avoid}.lb svg{width:3.2cm}.lb b,.lb span,.lb small{display:block}
+@media print{body>*:not(#sheet){display:none!important}#sheet{display:flex!important;flex-wrap:wrap;gap:4px}}
+</style></head><body>
+<header><b>ทะเบียนวัสดุอุปกรณ์</b><input id="q" placeholder="🔍 ค้นหา เลขที่ / ชื่อ / ตำแหน่ง"><button data-a="add">＋</button><button data-a="menu">☰</button></header>
+<div id="tb"></div><main id="v"></main><dialog id="m"></dialog><dialog id="pk"></dialog><div id="sheet"></div><input type="file" id="imp" accept=".json" hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const CLOUD="https://script.google.com/macros/s/AKfycbyYM4YSW742VcGQob9TfW3UeT96h6FKihlC3KHZsk79KkO5nIbHXc3S5osExvqNQ2eq/exec"; // วาง URL ของ Google Apps Script Web app (ลงท้ายด้วย /exec) ที่นี่ ดู README
+const PLANS=[['z1','แยกโซน','plans/zone1.jpg'],['p1','ผัง 01','plans/01.jpg'],['p2','ผัง 02','plans/02.jpg'],['p3','ผัง 03','plans/03.jpg']];
+const C=[['⚡','งานระบบไฟฟ้าและแสงสว่าง'],['🚰','งานระบบสุขาภิบาล ปั๊มน้ำ บำบัดน้ำเสีย'],['🚽','งานระบบสุขภัณฑ์'],['🏊','งานระบบสระว่ายน้ำ'],['🍳','งานระบบครัว'],['❄️','งานระบบปรับอากาศ'],['🛗','งานระบบลิฟท์'],['🌐','งานระบบ Internet'],['🔊','งานระบบเครื่องเสียง'],['🌀','งานระบบพัดลมดูดอากาศ'],['🧯','งานระบบดับเพลิง'],['🪵','งานไม้ เฟอร์นิเจอร์ และงานก่อสร้างทั่วไป'],['🚙','งานซ่อมบำรุงพาหนะ'],['🛒','งานขับรถซื้อของ'],['🗂️','งาน Admin (ร่วมกับทีมสวน)']];
+const P=[['🛏️','อาคารห้องพัก (40 ห้อง)','b'],['🏡','อาคารวิลล่า','b'],['🏠','อาคารบ้านพี่หนึ่ง','b'],['☕','คาเฟ่','b'],['🛎️','ฟร้อน','b'],['🚻','ห้องน้ำฟร้อน','b'],['🧾','ออฟฟิศบัญชี','b'],['🍽️','ห้องอาหาร','b'],['🚻','ห้องน้ำ-ห้องอาหาร','b'],['🎤','ห้องรับรองศิลปิน','b'],['🏢','ออฟฟิศ PPAA','b'],['🅿️','โรงจอดรถ','b'],['💂','ป้อมยาม','b'],['🔧','ห้องช่าง','b'],['🌳','สวน','g'],['🛣️','ถนน / ลานจอดรถ','r'],['💧','แหล่งน้ำ','w'],['🚶','ทางเดิน','p']];
+const ROOMS=[...Array(5)].flatMap((_,f)=>[...Array(8)].map((_,r)=>`${f+1}0${r+1}`)); // รายชื่อห้อง: แก้ได้ เช่น ['101','102',...]
+const TC={b:'#a58f8f',g:'#7f9f84',r:'#a3a8a5',w:'#8aa5b0',p:'#c8c29a'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const m=$('#m'),pk=$('#pk');let I=[],S={t:'c',f:null,pl:'p1'},D,Z=1;
+// ---- เก็บข้อมูลในเครื่อง (IndexedDB) ----
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('inv',1);r.onupgradeneeded=()=>r.result.createObjectStore('i',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no});
+const tx=async(md,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction('i',md),q=f(t.objectStore('i'));t.oncomplete=()=>ok(q&&q.result);t.onerror=no})};
+const dbAll=()=>tx('readonly',s=>s.getAll()),dbPut=o=>tx('readwrite',s=>s.put(o)),dbDel=id=>tx('readwrite',s=>s.delete(id));
+// ---- ซิงก์คลาวด์ (ไม่บังคับ) ----
+async function push(o){if(!CLOUD){o._d=0;return dbPut(o)}try{const{_d,...x}=o;x.cn=C[o.c-1][1];x.pn=P[o.pl][1];const r=await(await fetch(CLOUD,{method:'POST',body:JSON.stringify({a:'put',item:x})})).json();if(r.ok){o._d=0;if(r.img)o.img=r.img;await dbPut(o)}}catch{}}
+async function sync(){if(!CLOUD)return;try{const c=(await(await fetch(CLOUD+'?a=list')).json())||{};
+ for(const o of await dbAll()){if(o._d)await push(o);else if(!c[o.id])await dbDel(o.id)}
+ const L=await dbAll();for(const k in c){const l=L.find(x=>x.id==k);if(!l||c[k].t>l.t)await dbPut(c[k])}
+ I=await dbAll();render()}catch{}}
+// ---- ตัวช่วย ----
+const nextNo=c=>String(c).padStart(2,'0')+'-'+String(Math.max(0,...I.filter(o=>o.c==c).map(o=>+o.no.split('-')[1]||0))+1).padStart(3,'0');
+const pn=o=>P[o.pl][0]+' '+P[o.pl][1]+(o.rm?' ห้อง '+esc(o.rm):'');
+const hit=o=>(!S.f||o[S.f.k]==S.f.v)&&(S.f?.rm==null||(o.rm||'')==S.f.rm)&&(!$('#q').value||[o.no,o.name,o.d,o.note,o.rm,C[o.c-1][1],P[o.pl][1]].join(' ').toLowerCase().includes($('#q').value.toLowerCase()));
+function qr(t){const q=qrcode(0,t.length>150?'L':'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path d="${p}"/></svg>`}
+function link(o){let u=location.href.split('#')[0]+'#/i/'+o.id;if(!CLOUD)u+='?d='+encodeURIComponent(btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([o.no,o.name,o.c,o.pl,o.d,o.note,o.rm||''])))));return u}
+const shrink=f=>new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.65))};im.src=URL.createObjectURL(f)});
+function mapHTML(pid,L,pick){const p=PLANS.find(x=>x[0]==pid)||PLANS[1];return`<div class="mc"><div class="mw" style="width:${Z*100}%"><img src="${p[2]}">${L.filter(o=>o.pin&&o.pin.p==p[0]).map(o=>`<b class="pn" ${pick?'':`data-a="o" data-v="${o.id}"`} style="left:${o.pin.x*100}%;top:${o.pin.y*100}%">${C[o.c-1][0]}</b>`).join('')}</div></div>`}
+const mapBar=()=>`<div class="bar">${PLANS.map(p=>`<button class="ch ${S.pl==p[0]?'on':''}" data-a="plan" data-v="${p[0]}">${p[1]}</button>`).join('')}<button data-a="z" data-v="-1">−</button><button data-a="z" data-v="1">＋</button></div>`;
+// ---- แสดงผล ----
+function render(){const v=$('#v');
+ $('#tb').innerHTML=[['c','หมวดงาน'],['pl','สถานที่'],['m','แผนผัง']].map(([k,l])=>`<button class="${S.t==k?'on':''}" data-a="t" data-v="${k}">${l}</button>`).join('');
+ if(S.t=='m')return v.innerHTML=mapBar()+mapHTML(S.pl,I.filter(hit));
+ if(!S.f&&!$('#q').value){const cat=S.t=='c';return v.innerHTML=`<div class="g">${(cat?C:P).map(([i,n,ty],x)=>{const k=cat?x+1:x;return`<div class="cd" data-a="k" data-v="${k}" style="border-left-color:${cat?'#4f6f5b':TC[ty]}"><i>${i}</i><b>${cat?k+'. ':''}${n}</b><small>${I.filter(o=>o[S.t]==k).length} รายการ</small></div>`}).join('')}</div>`}
+ if(S.t=='pl'&&S.f&&S.f.v==0&&S.f.rm==null&&!$('#q').value){const fl={};ROOMS.forEach(r=>(fl[r[0]]=fl[r[0]]||[]).push(r));
+  const cd=(r,l,i)=>`<div class="cd" data-a="rm" data-v="${r}" style="border-left-color:${TC.b}"><i>${i}</i><b>${l}</b><small>${I.filter(o=>o.pl==0&&(o.rm||'')==r).length} รายการ</small></div>`;
+  return v.innerHTML=`<div class="bar"><button data-a="back">←</button><b style="flex:1;align-self:center">🛏️ อาคารห้องพัก (${ROOMS.length} ห้อง)</b></div><div class="g">${cd('','ส่วนกลาง / ทั้งอาคาร','🏢')}</div>`+Object.keys(fl).map(f=>`<h4>ชั้น ${f}</h4><div class="g">${fl[f].map(r=>cd(r,'ห้อง '+r,'🛏️')).join('')}</div>`).join('')}
+ const L=I.filter(hit).sort((a,b)=>a.no.localeCompare(b.no,'th',{numeric:true}));
+ const t=S.f?(S.f.k=='c'?C[S.f.v-1]:P[S.f.v]):['🔍','ผลการค้นหา'];
+ v.innerHTML=`<div class="bar"><button data-a="back">←</button><b style="flex:1;align-self:center">${t[0]} ${t[1]}${S.f&&S.f.rm!=null?(S.f.rm?' ห้อง '+S.f.rm:' (ส่วนกลาง)'):''}</b><button class="pri" data-a="add">＋ เพิ่ม</button></div>`+(L.map(o=>`<div class="it" data-a="o" data-v="${o.id}">${o.img?`<img src="${o.img}">`:`<div class="ni">${C[o.c-1][0]}</div>`}<div><b>${esc(o.no)}</b> ${esc(o.name)}<br><small>${pn(o)}${o.d?' · '+esc(o.d):''}</small><br><small>${C[o.c-1][1]}${o.pin?' · 📍':''}</small></div></div>`).join('')||'<p>ยังไม่มีรายการ</p>')}
+function view(o,ro){D=o;m.innerHTML=`<div class="hd"><b>${esc(o.no)}</b><button data-a="x">✕</button></div>${o.img?`<img class="ph" src="${o.img}">`:''}<h3>${C[o.c-1][0]} ${esc(o.name)}</h3><p>หมวด: ${C[o.c-1][1]}<br>สถานที่: ${pn(o)}${o.d?' · '+esc(o.d):''}${o.note?`<br>หมายเหตุ: ${esc(o.note)}`:''}</p>${o.pin?mapHTML(o.pin.p,[o],1):''}<div class="qr">${qr(link(o))}</div><div class="row">${ro?'':'<button data-a="edit">✏️ แก้ไข</button><button data-a="del">🗑️ ลบ</button>'}<button data-a="pr1">🖨️ พิมพ์ QR</button></div>`;m.showModal()}
+function edit(o,pre){D=o?{...o}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),c:1,pl:0,d:'',note:'',img:'',name:'',rm:'',...pre};if(!o)D.no=nextNo(D.c);
+ m.innerHTML=`<form><div class="hd"><b>${o?'แก้ไข':'เพิ่มรายการ'}</b><button type="button" data-a="x">✕</button></div>
+<label>หมวด<select id="fc">${C.map(([i,n],x)=>`<option value="${x+1}" ${D.c==x+1?'selected':''}>${x+1}. ${n}</option>`).join('')}</select></label>
+<label>เลขที่<input id="fn" value="${esc(D.no)}"></label><label>รายชื่อวัสดุ-อุปกรณ์<input id="fm" required value="${esc(D.name)}"></label>
+<label>สถานที่<select id="fp">${P.map(([i,n],x)=>`<option value="${x}" ${D.pl==x?'selected':''}>${i} ${n}</option>`).join('')}</select></label>
+<label id="fr" ${D.pl==0?'':'hidden'}>ห้อง<select id="frs"><option value="">ส่วนกลาง / ทั้งอาคาร</option>${ROOMS.map(r=>`<option ${D.rm==r?'selected':''}>${r}</option>`).join('')}</select></label>
+<label>ตำแหน่งละเอียด<input id="fd" placeholder="เช่น ห้อง 205 / หลังห้องน้ำ" value="${esc(D.d)}"></label><label>หมายเหตุ<input id="ft" value="${esc(D.note)}"></label>
+<div id="ph">${D.img?`<img class="ph" src="${D.img}">`:''}</div><input type="file" id="fi" accept="image/*" hidden>
+<div class="row"><button type="button" data-a="photo">📷 ถ่าย/เลือกรูป</button><button type="button" id="pb" data-a="pick">${D.pin?'📍 ย้ายหมุด':'📍 ปักหมุดบนแผนผัง'}</button></div><button class="pri" style="width:100%;margin-top:10px">บันทึก</button></form>`;m.showModal()}
+function collect(){D.c=+$('#fc').value;D.no=$('#fn').value.trim();D.name=$('#fm').value.trim();D.pl=+$('#fp').value;D.rm=D.pl==0?$('#frs').value:'';D.d=$('#fd').value.trim();D.note=$('#ft').value.trim()}
+function pick(){const s=pk.querySelector('.mc'),[l,t]=s?[s.scrollLeft,s.scrollTop]:[0,0];pk.innerHTML=`<div class="hd"><b>แตะแผนผังเพื่อปักหมุด</b><button class="pri" data-a="pkok">เสร็จ</button></div>${mapBar()}${mapHTML(S.pl,[D],1)}`;if(!pk.open)pk.showModal();const n=pk.querySelector('.mc');n.scrollLeft=l;n.scrollTop=t}
+function printQ(L){if(!L.length)return alert('ไม่มีรายการ');$('#sheet').innerHTML=L.map(o=>`<div class="lb">${qr(link(o))}<b>${esc(o.no)}</b><span>${esc(o.name)}</span><small>${pn(o)}</small></div>`).join('');print()}
+async function route(){const h=location.hash.match(/^#\/i\/([^?]+)(?:\?d=(.*))?/);if(!h)return;let o=I.find(x=>x.id==h[1]),ro=0;
+ if(!o&&CLOUD){try{o=await(await fetch(`${CLOUD}?a=get&id=${h[1]}`)).json();ro=1}catch{}}
+ if(!o&&h[2]){try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(h[2])),c=>c.charCodeAt(0))));o={id:h[1],no:a[0],name:a[1],c:a[2],pl:a[3],d:a[4],note:a[5],rm:a[6]||''};ro=1}catch{}}
+ if(o&&C[o.c-1]&&P[o.pl])view(o,ro)}
+// ---- เหตุการณ์ ----
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');
+ if(!a){const w=e.target.closest('.mw');if(w&&pk.open){const r=w.querySelector('img').getBoundingClientRect();D.pin={p:S.pl,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};pick()}return}
+ const k=a.dataset.a,v=a.dataset.v;
+ if(k=='t'){S.t=v;S.f=null;$('#q').value='';render()}
+ else if(k=='k'){S.f={k:S.t,v:+v};render()}else if(k=='rm'){S.f={k:'pl',v:0,rm:v};render()}else if(k=='back'){S.f=S.f&&S.f.rm!=null?{k:'pl',v:0}:null;$('#q').value='';render()}
+ else if(k=='o'){view(I.find(x=>x.id==v))}else if(k=='x')a.closest('dialog').close()
+ else if(k=='add'){m.close();edit(null,S.f?{[S.f.k]:S.f.v,...(S.f.rm!=null?{rm:S.f.rm}:{})}:{})}else if(k=='edit')edit(D)
+ else if(k=='del'){if(confirm('ลบรายการนี้?')){await dbDel(D.id);if(CLOUD)fetch(CLOUD,{method:'POST',body:JSON.stringify({a:'del',id:D.id})}).catch(()=>{});I=await dbAll();m.close();render()}}
+ else if(k=='photo')$('#fi').click();
+ else if(k=='pick'){collect();if(D.pin)S.pl=D.pin.p;pick()}
+ else if(k=='pkok'){pk.close();$('#pb').textContent=D.pin?'📍 ย้ายหมุด (ปักแล้ว)':'📍 ปักหมุดบนแผนผัง'}
+ else if(k=='plan'){S.pl=v;pk.open?pick():render()}
+ else if(k=='z'){Z=Math.min(4,Math.max(1,Z+v*.5));pk.open?pick():render()}
+ else if(k=='pr1')printQ([D]);
+ else if(k=='menu'){m.innerHTML=`<div class="hd"><b>เมนู</b><button data-a="x">✕</button></div><div class="row" style="flex-direction:column"><button data-a="prl">🖨️ พิมพ์ป้าย QR (ตามรายการที่แสดง)</button><button data-a="exp">⬇️ สำรองข้อมูล (JSON)</button><button data-a="imp">⬆️ นำเข้าข้อมูล (JSON)</button><button data-a="syn">🔄 ซิงก์ Google Sheet ${CLOUD?'':'(ยังไม่ได้ตั้งค่า)'}</button></div>`;m.showModal()}
+ else if(k=='prl'){m.close();printQ(I.filter(hit))}
+ else if(k=='exp'){const b=document.createElement('a');b.href=URL.createObjectURL(new Blob([JSON.stringify(I)]));b.download='inventory-'+new Date().toISOString().slice(0,10)+'.json';b.click()}
+ else if(k=='imp')$('#imp').click();else if(k=='syn'){m.close();sync()}});
+m.addEventListener('submit',async e=>{e.preventDefault();collect();D.t=Date.now();D._d=1;await dbPut(D);await push(D);I=await dbAll();m.close();render()});
+m.addEventListener('change',async e=>{if(e.target.id=='fp')$('#fr').hidden=e.target.value!=0;if(e.target.id=='fi'&&e.target.files[0]){D.img=await shrink(e.target.files[0]);$('#ph').innerHTML=`<img class="ph" src="${D.img}">`}
+ if(e.target.id=='fc'&&(!$('#fn').value||/^\d\d-\d{3}$/.test($('#fn').value)))$('#fn').value=nextNo(+e.target.value)});
+$('#imp').onchange=async e=>{try{for(const o of JSON.parse(await e.target.files[0].text())){o._d=1;await dbPut(o);await push(o)}I=await dbAll();m.close();render()}catch{alert('ไฟล์ไม่ถูกต้อง')}};
+$('#q').oninput=render;m.onclose=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
+addEventListener('hashchange',route);addEventListener('online',sync);addEventListener('visibilitychange',()=>document.hidden||sync());
+(async()=>{I=await dbAll();render();route();sync()})();
+</script></body></html>

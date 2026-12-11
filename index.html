@@ -22,6 +22,18 @@ dialog{width:min(560px,96vw);max-height:94vh;border:0;border-radius:20px;padding
 label{display:block;margin:10px 0 0;font-size:13px;color:var(--mu)}label input,label select{display:block;width:100%;padding:10px;font:inherit;color:var(--tx);border:1px solid var(--ln);border-radius:10px;margin-top:3px;background:#fff;outline:0}
 .ph{width:100%;max-height:240px;object-fit:contain;background:var(--bg);border-radius:12px}.qr svg{width:140px;display:block;margin:10px auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}form>button{margin-top:12px}
+dialog.gm{background:linear-gradient(160deg,#27342c,#1a231e);color:#e8efe9;border:2px solid var(--ac);box-shadow:0 0 24px color-mix(in srgb,var(--ac) 40%,transparent)}
+.gm .no{font-size:12px;letter-spacing:1.5px;color:#9fb0a5}.gm .x{background:#ffffff14;color:#cfd9d2}.gm .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gm .sl{width:96px;height:96px;flex:none;border:2px solid var(--ac);border-radius:12px;background:#0d1410;display:grid;place-items:center;font-size:46px;overflow:hidden;cursor:zoom-in;box-shadow:inset 0 0 14px #000a}
+.gm .sl img{width:100%;height:100%;object-fit:cover}.gm .sl.big{width:100%;height:auto;max-height:60vh;cursor:zoom-out}.gm .sl.big img{height:auto;object-fit:contain}
+.gm h3{margin:0;color:var(--ac);font-size:20px;line-height:1.25;text-shadow:0 0 10px color-mix(in srgb,var(--ac) 50%,transparent)}.gm .tag{font-size:13px;color:#9fb0a5}
+.gm .st{margin-top:12px;border-top:1px solid #ffffff22}.gm .st div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ffffff14}.gm .st span{color:#9fb0a5}.gm .st b{font-weight:600;text-align:right}
+.gm .fl{margin:12px 0;padding:8px 10px;border-left:3px solid var(--ac);background:#ffffff0a;color:#c9d6cd;font-style:italic;border-radius:0 8px 8px 0}
+.gm .mc{border-color:#ffffff22;max-height:220px;margin-top:12px}.gm .ft{display:flex;gap:12px;align-items:center;margin-top:12px}.gm .qr{background:#fff;padding:6px;border-radius:10px;flex:none}.gm .qr svg{width:84px;margin:0}
+.gm .row button{background:#ffffff14;color:#e8efe9;border:1px solid #ffffff22}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.slot{background:#1f2a24;border:2px solid var(--ac);border-radius:12px;padding:6px;text-align:center;cursor:pointer;color:#e8efe9}
+.slot .si{aspect-ratio:1;border-radius:8px;background:#0d1410;display:grid;place-items:center;font-size:34px;overflow:hidden}.slot .si img{width:100%;height:100%;object-fit:cover}
+.slot b{display:block;font-size:11px;color:var(--ac);margin-top:4px}.slot small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.25;color:#cfd9d2}
 #sheet{display:none}.lb{width:4.2cm;border:1px dashed #999;padding:3px;text-align:center;font-size:10px;break-inside:avoid}.lb svg{width:3.2cm}.lb b,.lb span,.lb small{display:block}
 @media print{body>*:not(#sheet){display:none!important}#sheet{display:flex!important;flex-wrap:wrap;gap:4px}}
 </style></head><body>
@@ -36,7 +48,7 @@ const P=[['🛏️','อาคารห้องพัก (40 ห้อง)','b'
 const ROOMS=[...Array(5)].flatMap((_,f)=>[...Array(8)].map((_,r)=>`${f+1}0${r+1}`)); // รายชื่อห้อง: แก้ได้ เช่น ['101','102',...]
 const TC={b:'#a58f8f',g:'#7f9f84',r:'#a3a8a5',w:'#8aa5b0',p:'#c8c29a'};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const m=$('#m'),pk=$('#pk');let I=[],S={t:'c',f:null,pl:'p1'},D,Z=1;
+const m=$('#m'),pk=$('#pk');let I=[],S={t:'c',f:null,pl:'p1',g:localStorage.g=='1'},D,Z=1;
 // ---- เก็บข้อมูลในเครื่อง (IndexedDB) ----
 const DB=new Promise((ok,no)=>{const r=indexedDB.open('inv',1);r.onupgradeneeded=()=>r.result.createObjectStore('i',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no});
 const tx=async(md,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction('i',md),q=f(t.objectStore('i'));t.oncomplete=()=>ok(q&&q.result);t.onerror=no})};
@@ -49,6 +61,8 @@ async function sync(){if(!CLOUD)return;try{const c=(await(await fetch(CLOUD+'?a=
  I=await dbAll();render()}catch{}}
 // ---- ตัวช่วย ----
 const nextNo=c=>String(c).padStart(2,'0')+'-'+String(Math.max(0,...I.filter(o=>o.c==c).map(o=>+o.no.split('-')[1]||0))+1).padStart(3,'0');
+const ac=o=>`hsl(${o.c*24%360},40%,62%)`;
+const slot=o=>`<div class="slot" data-a="o" data-v="${o.id}" style="--ac:${ac(o)}"><div class="si">${o.img?`<img src="${o.img}">`:C[o.c-1][0]}</div><b>${esc(o.no)}</b><small>${esc(o.name)}</small></div>`;
 const pn=o=>P[o.pl][0]+' '+P[o.pl][1]+(o.rm?' ห้อง '+esc(o.rm):'');
 const hit=o=>(!S.f||o[S.f.k]==S.f.v)&&(S.f?.rm==null||(o.rm||'')==S.f.rm)&&(!$('#q').value||[o.no,o.name,o.d,o.note,o.rm,C[o.c-1][1],P[o.pl][1]].join(' ').toLowerCase().includes($('#q').value.toLowerCase()));
 function qr(t){const q=qrcode(0,t.length>150?'L':'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path d="${p}"/></svg>`}
@@ -66,10 +80,14 @@ function render(){const v=$('#v');
   return v.innerHTML=`<div class="bar"><button data-a="back">←</button><b style="flex:1;align-self:center">🛏️ อาคารห้องพัก (${ROOMS.length} ห้อง)</b></div><div class="g">${cd('','ส่วนกลาง / ทั้งอาคาร','🏢')}</div>`+Object.keys(fl).map(f=>`<h4>ชั้น ${f}</h4><div class="g">${fl[f].map(r=>cd(r,'ห้อง '+r,'🛏️')).join('')}</div>`).join('')}
  const L=I.filter(hit).sort((a,b)=>a.no.localeCompare(b.no,'th',{numeric:true}));
  const t=S.f?(S.f.k=='c'?C[S.f.v-1]:P[S.f.v]):['🔍','ผลการค้นหา'];
- v.innerHTML=`<div class="bar"><button data-a="back">←</button><b style="flex:1;align-self:center">${t[0]} ${t[1]}${S.f&&S.f.rm!=null?(S.f.rm?' ห้อง '+S.f.rm:' (ส่วนกลาง)'):''}</b><button class="pri" data-a="add">＋ เพิ่ม</button></div>`+(L.map(o=>`<div class="it" data-a="o" data-v="${o.id}">${o.img?`<img src="${o.img}">`:`<div class="ni">${C[o.c-1][0]}</div>`}<div><b>${esc(o.no)}</b> ${esc(o.name)}<br><small>${pn(o)}${o.d?' · '+esc(o.d):''}</small><br><small>${C[o.c-1][1]}${o.pin?' · 📍':''}</small></div></div>`).join('')||'<p>ยังไม่มีรายการ</p>')}
-function view(o,ro){D=o;m.innerHTML=`<div class="hd"><b>${esc(o.no)}</b><button data-a="x">✕</button></div>${o.img?`<img class="ph" src="${o.img}">`:''}<h3>${C[o.c-1][0]} ${esc(o.name)}</h3><p>หมวด: ${C[o.c-1][1]}<br>สถานที่: ${pn(o)}${o.d?' · '+esc(o.d):''}${o.note?`<br>หมายเหตุ: ${esc(o.note)}`:''}</p>${o.pin?mapHTML(o.pin.p,[o],1):''}<div class="qr">${qr(link(o))}</div><div class="row">${ro?'':'<button data-a="edit">✏️ แก้ไข</button><button data-a="del">🗑️ ลบ</button>'}<button data-a="pr1">🖨️ พิมพ์ QR</button></div>`;m.showModal()}
+ v.innerHTML=`<div class="bar"><button data-a="back">←</button><b style="flex:1;align-self:center">${t[0]} ${t[1]}${S.f&&S.f.rm!=null?(S.f.rm?' ห้อง '+S.f.rm:' (ส่วนกลาง)'):''}</b><button data-a="gv">${S.g?'☰':'▦'}</button><button class="pri" data-a="add">＋ เพิ่ม</button></div>`+(S.g&&L.length?`<div class="sg">${L.map(slot).join('')}</div>`:L.map(o=>`<div class="it" data-a="o" data-v="${o.id}">${o.img?`<img src="${o.img}">`:`<div class="ni">${C[o.c-1][0]}</div>`}<div><b>${esc(o.no)}</b> ${esc(o.name)}<br><small>${pn(o)}${o.d?' · '+esc(o.d):''}</small><br><small>${C[o.c-1][1]}${o.pin?' · 📍':''}</small></div></div>`).join('')||'<p>ยังไม่มีรายการ</p>')}
+function view(o,ro){D=o;m.className='gm';m.style.setProperty('--ac',ac(o));const dt=o.t?new Date(o.t).toLocaleDateString('th-TH'):'',row=(l,v)=>v?`<div><span>${l}</span><b>${v}</b></div>`:'';
+ m.innerHTML=`<div class="hd"><span class="no">Nº ${esc(o.no)}</span><button class="x" data-a="x">✕</button></div>
+<div class="top"><div class="sl" data-a="zm">${o.img?`<img src="${o.img}">`:C[o.c-1][0]}</div><div style="flex:1;min-width:140px"><h3>${esc(o.name)}</h3><div class="tag">${C[o.c-1][0]} ${C[o.c-1][1]}</div></div></div>
+<div class="st">${row('สถานที่',pn(o))}${row('ตำแหน่ง',esc(o.d))}${row('อัปเดตล่าสุด',dt)}</div>${o.note?`<div class="fl">“${esc(o.note)}”</div>`:''}${o.pin?mapHTML(o.pin.p,[o],1):''}
+<div class="ft"><div class="qr">${qr(link(o))}</div><div class="row" style="margin:0">${ro?'':'<button data-a="edit">✏️ แก้ไข</button><button data-a="del">🗑️ ลบ</button>'}<button data-a="pr1">🖨️ พิมพ์ QR</button></div></div>`;m.showModal()}
 function edit(o,pre){D=o?{...o}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),c:1,pl:0,d:'',note:'',img:'',name:'',rm:'',...pre};if(!o)D.no=nextNo(D.c);
- m.innerHTML=`<form><div class="hd"><b>${o?'แก้ไข':'เพิ่มรายการ'}</b><button type="button" data-a="x">✕</button></div>
+ m.className='';m.innerHTML=`<form><div class="hd"><b>${o?'แก้ไข':'เพิ่มรายการ'}</b><button type="button" data-a="x">✕</button></div>
 <label>หมวด<select id="fc">${C.map(([i,n],x)=>`<option value="${x+1}" ${D.c==x+1?'selected':''}>${x+1}. ${n}</option>`).join('')}</select></label>
 <label>เลขที่<input id="fn" value="${esc(D.no)}"></label><label>รายชื่อวัสดุ-อุปกรณ์<input id="fm" required value="${esc(D.name)}"></label>
 <label>สถานที่<select id="fp">${P.map(([i,n],x)=>`<option value="${x}" ${D.pl==x?'selected':''}>${i} ${n}</option>`).join('')}</select></label>
@@ -90,7 +108,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  const k=a.dataset.a,v=a.dataset.v;
  if(k=='t'){S.t=v;S.f=null;$('#q').value='';render()}
  else if(k=='k'){S.f={k:S.t,v:+v};render()}else if(k=='rm'){S.f={k:'pl',v:0,rm:v};render()}else if(k=='back'){S.f=S.f&&S.f.rm!=null?{k:'pl',v:0}:null;$('#q').value='';render()}
- else if(k=='o'){view(I.find(x=>x.id==v))}else if(k=='x')a.closest('dialog').close()
+ else if(k=='o'){view(I.find(x=>x.id==v))}else if(k=='x')a.closest('dialog').close();else if(k=='zm')a.classList.toggle('big');else if(k=='gv'){S.g=!S.g;localStorage.g=S.g?1:'';render()}
  else if(k=='add'){m.close();edit(null,S.f?{[S.f.k]:S.f.v,...(S.f.rm!=null?{rm:S.f.rm}:{})}:{})}else if(k=='edit')edit(D)
  else if(k=='del'){if(confirm('ลบรายการนี้?')){await dbDel(D.id);if(CLOUD)fetch(CLOUD,{method:'POST',body:JSON.stringify({a:'del',id:D.id})}).catch(()=>{});I=await dbAll();m.close();render()}}
  else if(k=='photo')$('#fi').click();
@@ -99,7 +117,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k=='plan'){S.pl=v;pk.open?pick():render()}
  else if(k=='z'){Z=Math.min(4,Math.max(1,Z+v*.5));pk.open?pick():render()}
  else if(k=='pr1')printQ([D]);
- else if(k=='menu'){m.innerHTML=`<div class="hd"><b>เมนู</b><button data-a="x">✕</button></div><div class="row" style="flex-direction:column"><button data-a="prl">🖨️ พิมพ์ป้าย QR (ตามรายการที่แสดง)</button><button data-a="exp">⬇️ สำรองข้อมูล (JSON)</button><button data-a="imp">⬆️ นำเข้าข้อมูล (JSON)</button><button data-a="syn">🔄 ซิงก์ Google Sheet ${CLOUD?'':'(ยังไม่ได้ตั้งค่า)'}</button></div>`;m.showModal()}
+ else if(k=='menu'){m.className='';m.innerHTML=`<div class="hd"><b>เมนู</b><button data-a="x">✕</button></div><div class="row" style="flex-direction:column"><button data-a="prl">🖨️ พิมพ์ป้าย QR (ตามรายการที่แสดง)</button><button data-a="exp">⬇️ สำรองข้อมูล (JSON)</button><button data-a="imp">⬆️ นำเข้าข้อมูล (JSON)</button><button data-a="syn">🔄 ซิงก์ Google Sheet ${CLOUD?'':'(ยังไม่ได้ตั้งค่า)'}</button></div>`;m.showModal()}
  else if(k=='prl'){m.close();printQ(I.filter(hit))}
  else if(k=='exp'){const b=document.createElement('a');b.href=URL.createObjectURL(new Blob([JSON.stringify(I)]));b.download='inventory-'+new Date().toISOString().slice(0,10)+'.json';b.click()}
  else if(k=='imp')$('#imp').click();else if(k=='syn'){m.close();sync()}});

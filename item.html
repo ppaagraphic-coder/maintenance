@@ -1,0 +1,43 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#1a231e"><title>รายละเอียดวัสดุ-อุปกรณ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#1a231e;color:#e8efe9;font:16px/1.5 Sarabun,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 48px}.no{font-size:13px;letter-spacing:1.5px;color:#9fb0a5}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.sl{width:104px;height:104px;flex:none;border:2px solid var(--ac);border-radius:12px;background:#0d1410;display:grid;place-items:center;font-size:48px;overflow:hidden;cursor:zoom-in}
+.sl img{width:100%;height:100%;object-fit:cover}.sl.big{width:100%;height:auto;max-height:70vh;cursor:zoom-out}.sl.big img{height:auto;object-fit:contain}
+h1{margin:0;font-size:22px;line-height:1.25;color:var(--ac)}.tag{font-size:14px;color:#9fb0a5}
+.st{margin-top:14px;border-top:1px solid #ffffff22}.st div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff14}.st span{color:#9fb0a5}.st b{font-weight:600;text-align:right}
+.fl{margin:14px 0;padding:8px 12px;border-left:3px solid var(--ac);background:#ffffff0a;color:#c9d6cd;font-style:italic;border-radius:0 8px 8px 0}
+.mc{margin-top:14px;overflow:auto;max-height:56vh;border-radius:14px;border:1px solid #ffffff22;background:#fff;-webkit-overflow-scrolling:touch}
+.mw{position:relative;width:100%}.mw.z{width:280%}.mw img{display:block;width:100%}
+.pn{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid var(--ac);background:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 1px 6px #0007}
+button{margin-top:10px;font:inherit;border:1px solid #ffffff22;border-radius:10px;padding:8px 16px;background:#ffffff14;color:#e8efe9}
+.m{padding:40px 0;text-align:center;color:#9fb0a5}
+</style></head><body><main id="r"><p class="m">กำลังโหลด…</p></main>
+<script>
+const CLOUD="https://script.google.com/macros/s/AKfycbyYM4YSW742VcGQob9TfW3UeT96h6FKihlC3KHZsk79KkO5nIbHXc3S5osExvqNQ2eq/exec"; // ต้องตรงกับใน index.html
+const PL={f1:'plans/01.jpg',f2:'plans/floor2.jpg',f3:'plans/floor3.jpg',f4:'plans/floor4.jpg',f5:'plans/floor5.jpg',rf:'plans/03.jpg',p1:'plans/01.jpg',p2:'plans/02.jpg',p3:'plans/03.jpg'};
+const PN={f1:'ชั้น 1',f2:'ชั้น 2',f3:'ชั้น 3',f4:'ชั้น 4',f5:'ชั้น 5',rf:'ดาดฟ้า',p1:'ชั้น 1',p2:'ชั้น 2',p3:'ดาดฟ้า'};
+const IC=['⚡','🚰','🚽','🏊','🍳','❄️','🛗','🌐','🔊','🌀','🧯','🪵','🚙','🛒','🗂️'];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=new URLSearchParams(location.search),id=q.get('id'),dd=q.get('d'),$=s=>document.getElementById(s);
+async function load(){let o=null;
+ if(CLOUD&&id){try{o=await(await fetch(`${CLOUD}?a=get&id=${encodeURIComponent(id)}`)).json()}catch{}}
+ if(!o&&dd){try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(dd),c=>c.charCodeAt(0))));o={no:a[0],name:a[1],cn:a[2],pn:a[3],d:a[4],note:a[5],rm:a[6],c:a[7]}}catch{}}
+ return o}
+function show(o){
+ if(!o||!o.name){$('r').innerHTML='<p class="m">ไม่พบรายการนี้<br>ลองสแกนใหม่ หรือแจ้งผู้ดูแล</p>';return}
+ const ac=`hsl(${(o.c||1)*24%360},40%,62%)`,ic=IC[o.c-1]||'📦',pl=(o.pn||'')+(o.rm?' ห้อง '+o.rm:''),dt=o.t?new Date(o.t).toLocaleDateString('th-TH'):'',
+ row=(l,v)=>v?`<div><span>${l}</span><b>${esc(v)}</b></div>`:'',pin=o.pin&&PL[o.pin.p]?o.pin:null;
+ document.title=o.name;
+ $('r').style.setProperty('--ac',ac);
+ $('r').innerHTML=`<div class="no">Nº ${esc(o.no)}</div>
+<div class="top"><div class="sl" id="sl">${o.img?`<img src="${esc(o.img)}" alt="">`:ic}</div><div style="flex:1;min-width:140px"><h1>${esc(o.name)}</h1><div class="tag">${ic} ${esc(o.cn)}</div></div></div>
+<div class="st">${row('สถานที่',pl)}${row('ตำแหน่ง',o.d)}${pin?row('ผังที่ปักหมุด',PN[pin.p]):''}${row('อัปเดตล่าสุด',dt)}</div>${o.note?`<div class="fl">“${esc(o.note)}”</div>`:''}
+${pin?`<div class="mc" id="mc"><div class="mw" id="mw"><img src="${PL[pin.p]}" alt=""><b class="pn" style="left:${pin.x*100}%;top:${pin.y*100}%">${ic}</b></div></div><button id="zb">ขยายผัง</button>`:''}`;
+ $('sl').onclick=e=>e.currentTarget.classList.toggle('big');
+ if(pin)$('zb').onclick=e=>{const z=$('mw').classList.toggle('z'),c=$('mc');e.target.textContent=z?'ย่อผัง':'ขยายผัง';
+  if(z){c.scrollLeft=pin.x*$('mw').offsetWidth-c.clientWidth/2;c.scrollTop=pin.y*$('mw').offsetHeight-c.clientHeight/2}else c.scrollLeft=c.scrollTop=0}}
+load().then(show);
+</script></body></html>

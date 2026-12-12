@@ -1,5 +1,6 @@
 // วางใน Extensions → Apps Script ของ Google Sheet แล้ว Deploy เป็น Web app (ดู README)
 const TAB = 'items';
+const KEY = ''; // รหัสแก้ไข: ตั้งเป็นข้อความอะไรก็ได้ (เว้นว่าง = ไม่ตรวจรหัส) แล้ว Deploy เวอร์ชันใหม่
 const HEAD = ['id', 'เลขที่', 'ชื่อวัสดุ-อุปกรณ์', 'หมวด', 'สถานที่', 'ห้อง', 'ตำแหน่งละเอียด', 'หมายเหตุ', 'รูป', 'ผัง', 'x', 'y', 'แก้ไขล่าสุด', 'c', 'pl'];
 
 function sheet_() {
@@ -15,10 +16,11 @@ function sheet_() {
   return s;
 }
 const out_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-const item_ = r => ({ id: String(r[0]), no: String(r[1]), name: r[2], rm: String(r[5]), d: r[6], note: r[7], img: r[8],
+const item_ = r => ({ id: String(r[0]), no: String(r[1]), name: r[2], cn: r[3], pn: r[4], rm: String(r[5]), d: r[6], note: r[7], img: r[8],
   pin: r[9] ? { p: r[9], x: +r[10], y: +r[11] } : null, t: +r[12], c: +r[13], pl: +r[14] });
 
 function doGet(e) {
+  if (e.parameter.a != 'get' && KEY && e.parameter.k != KEY) return out_({ err: 'auth' }); // ดึงทั้งรายการต้องมีรหัส; ดูทีละชิ้น (หน้า QR) ไม่ต้อง
   const rows = sheet_().getDataRange().getValues().slice(1).filter(r => r[0]);
   if (e.parameter.a == 'get') {
     const r = rows.find(r => String(r[0]) == e.parameter.id);
@@ -31,6 +33,7 @@ function doGet(e) {
 
 function doPost(e) {
   const b = JSON.parse(e.postData.contents), lock = LockService.getScriptLock();
+  if (KEY && b.key !== KEY) return out_({ err: 'auth' });
   lock.waitLock(20000);
   try {
     const s = sheet_(), id = String(b.a == 'del' ? b.id : b.item.id);

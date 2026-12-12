@@ -11,7 +11,7 @@ h1{margin:0;font-size:22px;line-height:1.25;color:var(--ac)}.tag{font-size:14px;
 .fl{margin:14px 0;padding:8px 12px;border-left:3px solid var(--ac);background:#ffffff0a;color:#c9d6cd;font-style:italic;border-radius:0 8px 8px 0}
 .mc{margin-top:14px;overflow:auto;max-height:56vh;border-radius:14px;border:1px solid #ffffff22;background:#fff;-webkit-overflow-scrolling:touch}
 .mw{position:relative;width:100%}.mw.z{width:280%}.mw img{display:block;width:100%}
-.pn{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid var(--ac);background:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 1px 6px #0007}
+.pn{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;background:var(--pc);display:grid;place-items:center;font-size:16px;box-shadow:0 0 0 2px #1f2a24,0 3px 8px #0008}
 button{margin-top:10px;font:inherit;border:1px solid #ffffff22;border-radius:10px;padding:8px 16px;background:#ffffff14;color:#e8efe9}
 .m{padding:40px 0;text-align:center;color:#9fb0a5}
 </style></head><body><main id="r"><p class="m">กำลังโหลด…</p></main>
@@ -35,7 +35,7 @@ function show(o){
  $('r').innerHTML=`<div class="no">Nº ${esc(o.no)}</div>
 <div class="top"><div class="sl" id="sl">${o.img?`<img src="${esc(o.img)}" alt="">`:ic}</div><div style="flex:1;min-width:140px"><h1>${esc(o.name)}</h1><div class="tag">${ic} ${esc(o.cn)}</div></div></div>
 <div class="st">${row('สถานที่',pl)}${row('ตำแหน่ง',o.d)}${pin?row('ผังที่ปักหมุด',PN[pin.p]):''}${row('อัปเดตล่าสุด',dt)}</div>${o.note?`<div class="fl">“${esc(o.note)}”</div>`:''}
-${pin?`<div class="mc" id="mc"><div class="mw" id="mw"><img src="${PL[pin.p]}" alt=""><b class="pn" style="left:${pin.x*100}%;top:${pin.y*100}%">${ic}</b></div></div><button id="zb">ขยายผัง</button>`:''}`;
+${pin?`<div class="mc" id="mc"><div class="mw" id="mw"><img src="${PL[pin.p]}" alt=""><b class="pn" style="left:${pin.x*100}%;top:${pin.y*100}%;--pc:hsl(${(o.c||1)*24%360},70%,42%)">${ic}</b></div></div><button id="zb">ขยายผัง</button>`:''}`;
  $('sl').onclick=e=>e.currentTarget.classList.toggle('big');
  if(pin)$('zb').onclick=e=>{const z=$('mw').classList.toggle('z'),c=$('mc');e.target.textContent=z?'ย่อผัง':'ขยายผัง';
   if(z){c.scrollLeft=pin.x*$('mw').offsetWidth-c.clientWidth/2;c.scrollTop=pin.y*$('mw').offsetHeight-c.clientHeight/2}else c.scrollLeft=c.scrollTop=0}}

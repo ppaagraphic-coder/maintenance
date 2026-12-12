@@ -1,8 +1,8 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="theme-color" content="#f3f5f3"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ทะเบียนวัสดุอุปกรณ์</title>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="theme-color" content="#f3f5f3"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>ทะเบียนวัสดุอุปกรณ์</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--g:#4f6f5b;--g2:#e4ebe6;--bg:#f3f5f3;--ln:#dfe4e0;--tx:#1f2a24;--mu:#6b7570}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 Sarabun,sans-serif;background:var(--bg);color:var(--tx)}
+*{box-sizing:border-box}html,body{touch-action:pan-x pan-y}body{margin:0;font:16px/1.5 Sarabun,sans-serif;background:var(--bg);color:var(--tx)}
 header{position:sticky;top:0;z-index:5;background:#fffffff2;backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding:10px 12px;display:flex;gap:8px;align-items:center}
 header b{white-space:nowrap;font-weight:600}#q{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;font:inherit;background:var(--bg);outline:0}
 #q:focus,label input:focus,label select:focus{border-color:var(--g)}
@@ -16,7 +16,7 @@ button.on,.pri,.ch.on{background:var(--g);color:#fff}header button{padding:8px 1
 .it img,.it .ni{width:60px;height:60px;border-radius:10px;object-fit:cover;background:var(--g2);display:grid;place-items:center;font-size:26px;flex:none}.it .ni{filter:grayscale(1)}
 .bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}h4{margin:16px 0 6px;font-weight:600;color:var(--mu);font-size:14px}h3{margin:10px 0 4px;font-weight:600}
 .mc{position:relative;overflow:hidden;touch-action:none;height:min(62vh,560px);border-radius:14px;border:1px solid var(--ln);background:#fff;cursor:grab;user-select:none;-webkit-user-select:none}.mw{position:absolute;left:0;top:0;transform-origin:0 0}.mw img{width:100%;height:100%;display:block;pointer-events:none}.mzb{position:absolute;top:6px;right:6px;z-index:3;padding:4px 10px;background:#fffd}
-.pn{position:absolute;transform:translate(-50%,-50%) scale(calc(1/var(--s,1)));width:32px;height:32px;border-radius:50%;border:2.5px solid #fff;background:var(--pc,#c0392b);display:grid;place-items:center;font-size:15px;box-shadow:0 0 0 2px #1f2a24,0 3px 8px #0008;cursor:pointer}
+.pn{position:absolute;transform:translate(-50%,-50%) scale(var(--k,1));width:32px;height:32px;border-radius:50%;border:2.5px solid #fff;background:var(--pc,#c0392b);display:grid;place-items:center;font-size:15px;box-shadow:0 0 0 2px #1f2a24,0 3px 8px #0008;cursor:pointer}
 dialog{width:min(560px,96vw);max-height:94vh;border:0;border-radius:20px;padding:16px;color:var(--tx)}dialog::backdrop{background:#1f2a2499}[hidden]{display:none!important}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 label{display:block;margin:10px 0 0;font-size:13px;color:var(--mu)}label input,label select{display:block;width:100%;padding:10px;font:inherit;color:var(--tx);border:1px solid var(--ln);border-radius:10px;margin-top:3px;background:#fff;outline:0}
@@ -93,7 +93,7 @@ const pinH=(o,pick)=>`<b class="pn" data-c="${o.c}" ${pick?'':`data-a="o" data-v
 function mapHTML(pid,L,pick,fp,tg){const p=PLANS.find(x=>x[0]==pid)||PLANS[0];return`<div class="mc" data-pz ${fp?`data-f="${fp.x},${fp.y}"`:''}><div class="mw"><img src="${p[2]}" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'โหลดภาพผังไม่ได้: '+this.getAttribute('src')+' — ตรวจว่าอัปโหลดไฟล์นี้ไว้ในโฟลเดอร์ plans/ แล้ว',style:'padding:16px;width:260px;color:#a33'}))">${L.filter(o=>o.pin&&o.pin.p==p[0]).map(o=>pinH(o,pick)).join('')}</div>${tg?'<button class="mzb" data-a="mz">⤢ ผัง</button>':''}</div>`}
 // ซูม/เลื่อนด้วยนิ้ว: ลาก=เลื่อน, บีบ=ซูม, แตะ=ปักหมุด (เมาส์: ลาก + ล้อเลื่อนซูม)
 function pz(el,tap){const w=el.firstElementChild,img=w.querySelector('img'),P=new Map();let s=1,x=0,y=0,s0=1,d0=1,mx=0,my=0,tp=null,fo=0,rq=0,cw=0,ch=0,ww=0,wh=0;
- const ap=()=>{rq||(rq=requestAnimationFrame(()=>{rq=0;w.style.transform=`translate(${x}px,${y}px) scale(${s})`;w.style.setProperty('--s',s);if(!tap)el.style.touchAction=s>s0*1.02?'none':'pan-y'}))},sz=()=>{cw=el.clientWidth;ch=el.clientHeight;ww=w.offsetWidth;wh=w.offsetHeight},
+ const ap=()=>{rq||(rq=requestAnimationFrame(()=>{rq=0;w.style.transform=`translate(${x}px,${y}px) scale(${s})`;w.style.setProperty('--k',Math.min(1,Math.max(.5,.5+(s/s0-1)/6))/s);if(!tap)el.style.touchAction=s>s0*1.02?'none':'pan-y'}))},sz=()=>{cw=el.clientWidth;ch=el.clientHeight;ww=w.offsetWidth;wh=w.offsetHeight},
  lim=()=>{const iw=ww*s,ih=wh*s;x=iw<=cw?(cw-iw)/2:Math.min(0,Math.max(cw-iw,x));y=ih<=ch?(ch-ih)/2:Math.min(0,Math.max(ch-ih,y))},
  zoom=(f,cx,cy)=>{const n=Math.min(s0*12,Math.max(s0,s*f));x=cx-(cx-x)*n/s;y=cy-(cy-y)*n/s;s=n;lim();ap()},
  fit=()=>{sz();s0=s=Math.min(cw/ww,ch/wh);x=y=0;lim();ap();fo=0},
@@ -193,6 +193,6 @@ m.addEventListener('change',async e=>{if(e.target.id=='fp')$('#fr').hidden=e.tar
  if(e.target.id=='fc'&&(!$('#fn').value||/^\d\d-\d{3}$/.test($('#fn').value)))$('#fn').value=nextNo(+e.target.value)});
 $('#imp').onchange=async e=>{try{for(const o of JSON.parse(await e.target.files[0].text())){o._d=1;await dbPut(o);await push(o)}I=await dbAll();m.close();render()}catch{alert('ไฟล์ไม่ถูกต้อง')}};
 $('#q').oninput=render;m.onclose=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
-addEventListener('hashchange',route);addEventListener('online',sync);addEventListener('visibilitychange',()=>document.hidden||sync());
+document.addEventListener('gesturestart',e=>e.preventDefault());addEventListener('hashchange',route);addEventListener('online',sync);addEventListener('visibilitychange',()=>document.hidden||sync());
 route();(async()=>{I=await dbAll();render();sync()})();
 </script></body></html>

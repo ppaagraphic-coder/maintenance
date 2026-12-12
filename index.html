@@ -47,6 +47,7 @@ body.sm #v{padding-bottom:130px}body.sm .tt{bottom:110px}
 .ci{padding:3px 8px;font-size:17px;line-height:1.4;background:#fff;border:1px solid var(--ln);opacity:.5}.ci small{font-size:10px;color:var(--mu);margin-left:2px}
 .ci.on{background:var(--g2);border-color:var(--g);opacity:1}.ci.z{opacity:.28}
 #v .it,#v .slot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#v .it img,#v .slot img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none}
 .dg{opacity:.3}.tg{outline:3px dashed var(--g);outline-offset:2px;background:var(--g2)}
 .gh{position:fixed;z-index:50;pointer-events:none;margin:0!important;opacity:.92;box-shadow:0 8px 24px #0005;transform:translate(-50%,-50%) scale(.95)}
 .hn{margin:0 0 4px;font-size:12px;color:var(--mu)}
@@ -213,6 +214,7 @@ document.addEventListener('pointermove',e=>{if(!DG)return;DG.x=e.clientX;DG.y=e.
  if(!DG.on){if(Math.hypot(e.clientX-DG.x0,e.clientY-DG.y0)>8){clearTimeout(DG.tm);DG=null}return}dgMove()});
 document.addEventListener('pointerup',e=>dgEnd(e,1));document.addEventListener('pointercancel',e=>dgEnd(e,0));
 document.addEventListener('touchmove',e=>{if(DG&&DG.on)e.preventDefault()},{passive:false});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#v .it,#v .slot'))e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#v .it,#v .slot'))e.preventDefault()});
 document.addEventListener('click',e=>{if(Date.now()<noClk){e.stopPropagation();e.preventDefault()}},true);
 route();(async()=>{I=await dbAll();render();sync()})();

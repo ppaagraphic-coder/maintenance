@@ -10,8 +10,8 @@ h1{margin:0;font-size:22px;line-height:1.25;color:var(--ac)}.tag{font-size:14px;
 .st{margin-top:14px;border-top:1px solid #ffffff22}.st div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff14}.st span{color:#9fb0a5}.st b{font-weight:600;text-align:right}
 .fl{margin:14px 0;padding:8px 12px;border-left:3px solid var(--ac);background:#ffffff0a;color:#c9d6cd;font-style:italic;border-radius:0 8px 8px 0}
 .mc{margin-top:14px;overflow:auto;max-height:56vh;border-radius:14px;border:1px solid #ffffff22;background:#fff;-webkit-overflow-scrolling:touch}
-.mw{position:relative;width:100%}.mw:not(.z) .pn{width:22px;height:22px;font-size:11px;border-width:2px}.mw.z{width:280%}.mw img{display:block;width:100%}
-.pn{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;background:var(--pc);display:grid;place-items:center;font-size:16px;box-shadow:0 0 0 2px #1f2a24,0 3px 8px #0008}
+.mw{position:relative;width:100%}.mw.z{width:280%}.mw img{display:block;width:100%}
+.pn{position:absolute;transform:translate(-50%,-50%);width:calc(var(--u,3.3px)*6.5);height:calc(var(--u,3.3px)*6.5);border-radius:50%;border:max(1.5px,calc(var(--u,3.3px)*.7)) solid #fff;background:var(--pc);display:grid;place-items:center;font-size:calc(var(--u,3.3px)*3.2);box-shadow:0 0 0 max(1px,calc(var(--u,3.3px)*.5)) #1f2a24,0 2px 6px #0008}
 button{margin-top:10px;font:inherit;border:1px solid #ffffff22;border-radius:10px;padding:8px 16px;background:#ffffff14;color:#e8efe9}
 .m{padding:40px 0;text-align:center;color:#9fb0a5}
 </style></head><body><main id="r"><p class="m">กำลังโหลด…</p></main>
@@ -36,8 +36,9 @@ function show(o){
 <div class="top"><div class="sl" id="sl">${o.img?`<img src="${esc(o.img)}" alt="">`:ic}</div><div style="flex:1;min-width:140px"><h1>${esc(o.name)}</h1><div class="tag">${ic} ${esc(o.cn)}</div></div></div>
 <div class="st">${row('สถานที่',pl)}${row('ตำแหน่ง',o.d)}${pin?row('ผังที่ปักหมุด',PN[pin.p]):''}${row('อัปเดตล่าสุด',dt)}</div>${o.note?`<div class="fl">“${esc(o.note)}”</div>`:''}
 ${pin?`<div class="mc" id="mc"><div class="mw" id="mw"><img src="${PL[pin.p]}" alt=""><b class="pn" style="left:${pin.x*100}%;top:${pin.y*100}%;--pc:hsl(${(o.c||1)*24%360},70%,42%)">${ic}</b></div></div><button id="zb">ขยายผัง</button>`:''}`;
+ const fz=()=>{const w=$('mw');w&&w.style.setProperty('--u',w.offsetWidth/100+'px')};fz();addEventListener('resize',fz);
  $('sl').onclick=e=>e.currentTarget.classList.toggle('big');
- if(pin)$('zb').onclick=e=>{const z=$('mw').classList.toggle('z'),c=$('mc');e.target.textContent=z?'ย่อผัง':'ขยายผัง';
+ if(pin)$('zb').onclick=e=>{const z=$('mw').classList.toggle('z'),c=$('mc');e.target.textContent=z?'ย่อผัง':'ขยายผัง';fz();
   if(z){c.scrollLeft=pin.x*$('mw').offsetWidth-c.clientWidth/2;c.scrollTop=pin.y*$('mw').offsetHeight-c.clientHeight/2}else c.scrollLeft=c.scrollTop=0}}
 load().then(show);
 </script></body></html>

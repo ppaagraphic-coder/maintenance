@@ -46,6 +46,10 @@ body.sm #v{padding-bottom:130px}body.sm .tt{bottom:110px}
 .slot{position:relative}.slot .ck{position:absolute;top:6px;right:6px}.slot.sel{outline:3px solid #fff}
 .ci{padding:3px 8px;font-size:17px;line-height:1.4;background:#fff;border:1px solid var(--ln);opacity:.5}.ci small{font-size:10px;color:var(--mu);margin-left:2px}
 .ci.on{background:var(--g2);border-color:var(--g);opacity:1}.ci.z{opacity:.28}
+#v .it,#v .slot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dg{opacity:.3}.tg{outline:3px dashed var(--g);outline-offset:2px;background:var(--g2)}
+.gh{position:fixed;z-index:50;pointer-events:none;margin:0!important;opacity:.92;box-shadow:0 8px 24px #0005;transform:translate(-50%,-50%) scale(.95)}
+.hn{margin:0 0 4px;font-size:12px;color:var(--mu)}
 #sheet{display:none}.lb{width:4.2cm;border:1px dashed #999;padding:3px;text-align:center;font-size:10px;break-inside:avoid}.lb svg{width:3.2cm}.lb b,.lb span,.lb small{display:block}
 @media print{body>*:not(#sheet){display:none!important}#sheet{display:flex!important;flex-wrap:wrap;gap:4px}}
 </style></head><body>
@@ -122,6 +126,8 @@ const selOff=()=>{S.sm=0;S.sel.clear();updSel()};
 function updSel(){const b=$('#sb');document.body.classList.toggle('sm',!!S.sm);b.hidden=!S.sm;if(!S.sm)return;
  const n=I.filter(o=>S.sel.has(o.id)).length,vis=I.filter(hit),all=vis.length&&vis.every(o=>S.sel.has(o.id));
  b.innerHTML=`<b style="flex:1;min-width:64px">เลือก ${n}</b><button data-a="sall">${all?'ยกเลิกทั้งหมด':'เลือกทั้งหมด'}</button><button data-a="mv" ${n?'':'disabled'}>ย้ายที่</button><button data-a="sw" ${n==2?'':'disabled'}>สลับที่</button><button data-a="psel" ${n?'':'disabled'}>🖨️ QR</button><button data-a="dsel" ${n?'':'disabled'}>🗑️ ลบ</button><button class="pri" data-a="sx">เสร็จ</button>`}
+async function swap2(A,B){if(!A||!B||!confirm(`สลับตำแหน่ง\n${A.no} ${A.name}\n↔ ${B.no} ${B.name}`))return 0;const t=Date.now();
+ for(const f of['pl','rm','d','pin'])[A[f],B[f]]=[B[f],A[f]];A.t=B.t=t;A._d=B._d=1;await dbPut(A);await dbPut(B);I=await dbAll();render();toast('สลับตำแหน่งแล้ว');bgPush([A,B]);return 1}
 async function bgPush(a){let ok=0;for(const o of a)ok+=await push(o);toast(ok==a.length?'ส่งขึ้น Sheet แล้ว':'ส่งไม่สำเร็จบางรายการ จะลองใหม่เมื่อมีสัญญาณ');I=await dbAll()}
 // ---- แสดงผล ----
 function render(){const v=$('#v');if(S.t=='m'||(!S.f&&!$('#q').value)||(S.t=='pl'&&S.f&&S.f.v==0&&S.f.rm==null&&!$('#q').value))selOff();
@@ -133,7 +139,7 @@ function render(){const v=$('#v');if(S.t=='m'||(!S.f&&!$('#q').value)||(S.t=='pl
   return v.innerHTML=`<div class="bar"><button data-a="back">←</button><b style="flex:1;align-self:center">🛏️ อาคารห้องพัก (${ROOMS.length} ห้อง)</b></div><div class="g">${cd('','ส่วนกลาง / ทั้งอาคาร','🏢')}</div>`+Object.keys(fl).map(f=>`<h4>ชั้น ${f}</h4><div class="g">${fl[f].map(r=>cd(r,'ห้อง '+r,'🛏️')).join('')}</div>`).join('')}
  const L=I.filter(hit).sort((a,b)=>a.no.localeCompare(b.no,'th',{numeric:true}));
  const t=S.f?(S.f.k=='c'?C[S.f.v-1]:P[S.f.v]):['🔍','ผลการค้นหา'];
- v.innerHTML=`<div class="bar"><button data-a="back">←</button><b style="flex:1;align-self:center">${t[0]} ${t[1]}${S.f&&S.f.rm!=null?(S.f.rm?' ห้อง '+S.f.rm:' (ส่วนกลาง)'):''}</b><button data-a="sm" class="${S.sm?'on':''}">☑ เลือก</button><button data-a="gv">${S.g?'☰':'▦'}</button><button class="pri" data-a="add">＋ เพิ่ม</button></div>`+(S.g&&L.length?`<div class="sg">${L.map(slot).join('')}</div>`:L.map(o=>`<div class="it${S.sel.has(o.id)?' sel':''}" data-a="${S.sm?'sel':'o'}" data-v="${o.id}">${S.sm?'<span class="ck"></span>':''}${o.img?`<img src="${o.img}">`:`<div class="ni">${C[o.c-1][0]}</div>`}<div><b>${esc(o.no)}</b> ${esc(o.name)}<br><small>${pn(o)}${o.d?' · '+esc(o.d):''}</small><br><small>${C[o.c-1][1]}${o.pin?' · 📍':''}</small></div></div>`).join('')||'<p>ยังไม่มีรายการ</p>');updSel()}
+ v.innerHTML=`<div class="bar"><button data-a="back">←</button><b style="flex:1;align-self:center">${t[0]} ${t[1]}${S.f&&S.f.rm!=null?(S.f.rm?' ห้อง '+S.f.rm:' (ส่วนกลาง)'):''}</b><button data-a="sm" class="${S.sm?'on':''}">☑ เลือก</button><button data-a="gv">${S.g?'☰':'▦'}</button><button class="pri" data-a="add">＋ เพิ่ม</button></div>`+(L.length>1?'<p class="hn">กดค้างที่รายการ แล้วลากไปวางบนอีกรายการ เพื่อสลับตำแหน่ง</p>':'')+(S.g&&L.length?`<div class="sg">${L.map(slot).join('')}</div>`:L.map(o=>`<div class="it${S.sel.has(o.id)?' sel':''}" data-a="${S.sm?'sel':'o'}" data-v="${o.id}">${S.sm?'<span class="ck"></span>':''}${o.img?`<img src="${o.img}">`:`<div class="ni">${C[o.c-1][0]}</div>`}<div><b>${esc(o.no)}</b> ${esc(o.name)}<br><small>${pn(o)}${o.d?' · '+esc(o.d):''}</small><br><small>${C[o.c-1][1]}${o.pin?' · 📍':''}</small></div></div>`).join('')||'<p>ยังไม่มีรายการ</p>');updSel()}
 function view(o,ro){D=o;m.className='gm';m.style.setProperty('--ac',ac(o));const dt=o.t?new Date(o.t).toLocaleDateString('th-TH'):'',row=(l,v)=>v?`<div><span>${l}</span><b>${v}</b></div>`:'';
  m.innerHTML=`<div class="hd"><span class="no">Nº ${esc(o.no)}</span><button class="x" data-a="x">✕</button></div>
 <div class="top"><div class="sl" data-a="zm">${o.img?`<img src="${o.img}">`:C[o.c-1][0]}</div><div style="flex:1;min-width:140px"><h3>${esc(o.name)}</h3><div class="tag">${C[o.c-1][0]} ${C[o.c-1][1]}</div></div></div>
@@ -179,8 +185,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  else if(k=='mvok'){const pl=+$('#mp').value,rm=pl==0?$('#mr').value:'',d=$('#md').value.trim(),arr=I.filter(o=>S.sel.has(o.id)),t=Date.now();
   for(const o of arr){o.pl=pl;o.rm=rm;if(d)o.d=d;o.t=t;o._d=1;await dbPut(o)}
   m.close();selOff();I=await dbAll();render();toast(`ย้ายแล้ว ${arr.length} รายการ`);bgPush(arr)}
- else if(k=='sw'){const[A,B]=I.filter(o=>S.sel.has(o.id));
-  if(A&&B&&confirm(`สลับตำแหน่ง\n${A.no} ${A.name}\n↔ ${B.no} ${B.name}`)){const t=Date.now();for(const f of['pl','rm','d','pin'])[A[f],B[f]]=[B[f],A[f]];A.t=B.t=t;A._d=B._d=1;await dbPut(A);await dbPut(B);selOff();I=await dbAll();render();toast('สลับตำแหน่งแล้ว');bgPush([A,B])}}
+ else if(k=='sw'){const[A,B]=I.filter(o=>S.sel.has(o.id));if(await swap2(A,B)){selOff();render()}}
  else if(k=='dsel'){const arr=I.filter(o=>S.sel.has(o.id));
   if(arr.length&&confirm(`ลบ ${arr.length} รายการ? (กู้คืนไม่ได้)`)){for(const o of arr)await dbDel(o.id);selOff();I=await dbAll();render();toast('ลบแล้ว');if(CLOUD)(async()=>{for(const o of arr)await post({a:'del',id:o.id}).catch(()=>{})})()}}
  else if(k=='menu'){m.className='';m.innerHTML=`<div class="hd"><b>เมนู</b><button data-a="x">✕</button></div><div class="row" style="flex-direction:column"><button data-a="prl">🖨️ พิมพ์ป้าย QR (ตามรายการที่แสดง)</button><button data-a="exp">⬇️ สำรองข้อมูล (JSON)</button><button data-a="imp">⬆️ นำเข้าข้อมูล (JSON)</button><button data-a="syn">🔄 ซิงก์ Google Sheet ${CLOUD?'':'(ยังไม่ได้ตั้งค่า)'}</button></div>`;m.showModal()}
@@ -194,5 +199,21 @@ m.addEventListener('change',async e=>{if(e.target.id=='fp')$('#fr').hidden=e.tar
 $('#imp').onchange=async e=>{try{for(const o of JSON.parse(await e.target.files[0].text())){o._d=1;await dbPut(o);await push(o)}I=await dbAll();m.close();render()}catch{alert('ไฟล์ไม่ถูกต้อง')}};
 $('#q').oninput=render;m.onclose=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
 document.addEventListener('gesturestart',e=>e.preventDefault());addEventListener('hashchange',route);addEventListener('online',sync);addEventListener('visibilitychange',()=>document.hidden||sync());
+// กดค้างแล้วลากไปวางบนอีกรายการ = สลับตำแหน่ง
+let DG=null,noClk=0;
+const under=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('#v .it,#v .slot')};
+function dgMove(){const g=DG.g;g.style.left=DG.x+'px';g.style.top=DG.y+'px';document.querySelectorAll('.tg').forEach(n=>n.classList.remove('tg'));const t=under(DG.x,DG.y);if(t&&t.dataset.v!=DG.id)t.classList.add('tg')}
+async function dgEnd(e,ok){if(!DG)return;const d=DG;DG=null;clearTimeout(d.tm);if(!d.on)return;clearInterval(d.iv);d.g.remove();d.el.classList.remove('dg');document.querySelectorAll('.tg').forEach(n=>n.classList.remove('tg'));noClk=Date.now()+400;
+ if(!ok)return;const t=under(e.clientX,e.clientY);if(t&&t.dataset.v!=d.id)await swap2(I.find(o=>o.id==d.id),I.find(o=>o.id==t.dataset.v))}
+$('#v').addEventListener('pointerdown',e=>{const el=e.target.closest('.it,.slot');if(!el||e.button||DG)return;
+ const d=DG={el,id:el.dataset.v,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,on:0};
+ d.tm=setTimeout(()=>{d.on=1;el.classList.add('dg');const g=el.cloneNode(true);g.classList.add('gh');g.style.width=el.offsetWidth+'px';document.body.append(g);d.g=g;dgMove();
+  d.iv=setInterval(()=>scrollBy(0,d.y<90?-12:d.y>innerHeight-90?12:0),16);navigator.vibrate&&navigator.vibrate(30)},450)});
+document.addEventListener('pointermove',e=>{if(!DG)return;DG.x=e.clientX;DG.y=e.clientY;
+ if(!DG.on){if(Math.hypot(e.clientX-DG.x0,e.clientY-DG.y0)>8){clearTimeout(DG.tm);DG=null}return}dgMove()});
+document.addEventListener('pointerup',e=>dgEnd(e,1));document.addEventListener('pointercancel',e=>dgEnd(e,0));
+document.addEventListener('touchmove',e=>{if(DG&&DG.on)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#v .it,#v .slot'))e.preventDefault()});
+document.addEventListener('click',e=>{if(Date.now()<noClk){e.stopPropagation();e.preventDefault()}},true);
 route();(async()=>{I=await dbAll();render();sync()})();
 </script></body></html>
